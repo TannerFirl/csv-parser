@@ -27,12 +27,12 @@ namespace csv {
              */
             class CSVFieldScalarList {
             public:
+                // Block-handle vector starts minimally sized rather than eagerly pre-sized for
+                // CSV_CHUNK_SIZE_DEFAULT; see the matching comment on RawCSVFieldList's
+                // constructor for the rationale (mirrors RawCSVBlockArena's lazy growth).
                 CSVFieldScalarList(size_t single_buffer_capacity = (size_t)(internals::PAGE_SIZE / sizeof(CSVFieldScalar))) :
                     block_capacity_(single_buffer_capacity == 0 ? 1 : single_buffer_capacity) {
-                    const size_t max_fields = internals::CSV_CHUNK_SIZE_DEFAULT + 1;
-                    const size_t block_count = (max_fields + this->block_capacity_ - 1) / this->block_capacity_;
-                    this->blocks_.reserve(block_count);
-                    this->blocks_.resize(block_count);
+                    this->blocks_.reserve(1);
                 }
 
                 CSVFieldScalarList(const CSVFieldScalarList&) = delete;

@@ -35,13 +35,20 @@ namespace csv {
              */
             class RawCSVFieldList {
             public:
-                /** Construct a RawCSVFieldList which allocates blocks of a certain size */
+                /** Construct a RawCSVFieldList which allocates blocks of a certain size.
+                 *
+                 *  The block-handle vector intentionally starts minimally sized rather than
+                 *  eagerly pre-sized for CSV_CHUNK_SIZE_DEFAULT: callers that know the real
+                 *  source size call reserve_for_source_size() right after construction, and
+                 *  allocate_block() grows blocks_ geometrically for callers that don't. Sizing
+                 *  for the full default chunk length here regardless of actual usage (e.g. a
+                 *  handful of DataFrame-inserted fields, or a small speculative sub-chunk)
+                 *  forced a large vector allocation on every RawCSVData, matching the lazy
+                 *  growth pattern already used by RawCSVBlockArena/quote_arena.
+                 */
                 RawCSVFieldList(size_t single_buffer_capacity = (size_t)(internals::PAGE_SIZE / sizeof(RawCSVField))) :
                     block_capacity_(single_buffer_capacity == 0 ? 1 : single_buffer_capacity) {
-                    const size_t max_fields = internals::CSV_CHUNK_SIZE_DEFAULT + 1;
-                    const size_t block_count = (max_fields + this->block_capacity_ - 1) / this->block_capacity_;
-                    this->blocks_.reserve(block_count);
-                    this->blocks_.resize(block_count);
+                    this->blocks_.reserve(1);
                 }
 
                 // No copy constructor
